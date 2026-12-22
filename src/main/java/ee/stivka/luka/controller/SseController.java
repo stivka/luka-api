@@ -2,6 +2,7 @@ package ee.stivka.luka.controller;
 
 import ee.stivka.luka.sse.SseHub;
 import ee.stivka.luka.service.VisitorCountService;
+import ee.stivka.luka.repository.AngelPresetRepository;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +21,17 @@ import java.util.Map;
 public class SseController {
     private final SseHub hub;
     private final VisitorCountService visitorCountSvc;
+    private final AngelPresetRepository angelPresets;
+
+    @GetMapping(value = "/angel", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    public SseEmitter angelStream() {
+        var messages = angelPresets.contents();
+        Long count = visitorCountSvc.incrementVisitorCount();
+        SseEmitter emitter = hub.connect(SseHub.Site.ANGEL);
+        hub.sendInitial(emitter, "visitorCount", Map.of("count", count));
+        hub.sendInitial(emitter, "angelPresets", messages);
+        return emitter;
+    }
 
     @GetMapping(produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     @Operation(summary = "Subscribe to stream", description = "Initiates an SSE stream and increments the visitor count.")
