@@ -9,7 +9,6 @@ import java.util.concurrent.ConcurrentHashMap;
 
 @Component
 public class SseHub {
-    public enum Site { ORIGINAL, ANGEL }
     private final Map<SseEmitter, Site> emitters = new ConcurrentHashMap<>();
 
     public SseEmitter connect() {

@@ -10,16 +10,13 @@ import java.util.List;
 
 @Configuration
 public class WebMvcConfig implements WebMvcConfigurer {
-  private static final List<String> ORIGINAL = List.of(
-    "http://localhost:3000",
-    "https://haveyouseenluka.com",
-    "https://www.haveyouseenluka.com",
-    "https://luka-api-production.up.railway.app"
-  );
+  private final List<String> originalOrigins;
+  private final List<String> sharedOrigins;
 
-  private final List<String> sharedOrigins = new ArrayList<>(ORIGINAL);
-
-  public WebMvcConfig(@Value("${ANGEL_ORIGINS:}") String angelOrigins) {
+  public WebMvcConfig(@Value("${app.cors.original-origins}") List<String> originalOrigins,
+                      @Value("${app.cors.angel-origins}") String angelOrigins) {
+    this.originalOrigins = List.copyOf(originalOrigins);
+    this.sharedOrigins = new ArrayList<>(originalOrigins);
     for (String origin : angelOrigins.split(",")) {
       String value = origin.trim();
       if (value.matches("https://[a-zA-Z0-9.-]+")) sharedOrigins.add(value);
@@ -31,7 +28,7 @@ public class WebMvcConfig implements WebMvcConfigurer {
     // Match specific paths first. Angel needs no access to admin endpoints.
     allow(registry, "/api/guestbook", sharedOrigins);
     allow(registry, "/api/stream/angel", sharedOrigins);
-    allow(registry, "/**", ORIGINAL);
+    allow(registry, "/**", originalOrigins);
   }
 
   private static void allow(CorsRegistry registry, String path, List<String> origins) {

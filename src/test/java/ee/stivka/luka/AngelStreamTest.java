@@ -19,7 +19,7 @@ class AngelStreamTest {
         var visitors = mock(VisitorCountService.class);
         when(visitors.incrementVisitorCount()).thenReturn(1L, 2L);
         var messages = mock(AngelPresetRepository.class);
-        when(messages.contents()).thenReturn(List.of("angel only"));
+        when(messages.findAllByOrderByIdAsc()).thenReturn(List.of(() -> "angel only"));
         var mvc = MockMvcBuilders.standaloneSetup(new SseController(hub, visitors, messages)).build();
         var original = mvc.perform(get("/api/stream")).andReturn().getResponse();
         verifyNoInteractions(messages);

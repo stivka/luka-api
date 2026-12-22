@@ -1,5 +1,6 @@
 package ee.stivka.luka.controller;
 
+import ee.stivka.luka.sse.Site;
 import ee.stivka.luka.sse.SseHub;
 import ee.stivka.luka.service.VisitorCountService;
 import ee.stivka.luka.repository.AngelPresetRepository;
@@ -25,9 +26,11 @@ public class SseController {
 
     @GetMapping(value = "/angel", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public SseEmitter angelStream() {
-        var messages = angelPresets.contents();
+        var messages = angelPresets.findAllByOrderByIdAsc().stream()
+                .map(AngelPresetRepository.ContentOnly::getContent)
+                .toList();
         Long count = visitorCountSvc.incrementVisitorCount();
-        SseEmitter emitter = hub.connect(SseHub.Site.ANGEL);
+        SseEmitter emitter = hub.connect(Site.ANGEL);
         hub.sendInitial(emitter, "visitorCount", Map.of("count", count));
         hub.sendInitial(emitter, "angelPresets", messages);
         return emitter;
